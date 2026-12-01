@@ -6,9 +6,9 @@
 |---|---|---|
 | 根目录 / `master` 分支 | 原作者版本，文件未改动 | 上游原样 |
 | [`versions/current/`](versions/current/) | 本机实际使用、已验证可用的版本 | **推荐** |
-| [`versions/image-scenario/`](versions/image-scenario/) | 按“本地 sidecar + 弹窗看门狗 + 无 class 结构化提取”方向整理的版本 | 与 current 代码一致，仅补场景说明 |
+| [`versions/image-scenario/`](versions/image-scenario/) | 图片方向的说明目录，代码复用 current | 仅文档，无第二份代码 |
 
-> 结论：如果你只想找一个能用的版本，直接用 `versions/current/`；`image-scenario` 的方向已经被 current 覆盖，不额外制造未测试分支。
+> 结论：如果你只想找一个能用的版本，直接用 `versions/current/`；`image-scenario` 的方向已经被 current 覆盖，不再放第二份代码。
 
 ## 三个版本的区别
 
@@ -94,7 +94,7 @@
 ├── deepseek-console/             # 上游原版 DeepSeek 控制台版
 ├── versions/
 │   ├── current/                  # 本机已验证版本
-│   └── image-scenario/           # 按图片方向整理（与 current 同代码）
+│   └── image-scenario/           # 图片方向说明（代码复用 current）
 └── docs/
     ├── README.upstream.md        # 上游 README 备份
     ├── guide-zh.md               # 中文使用说明

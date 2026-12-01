@@ -1,6 +1,6 @@
 # 图片方向：三项进阶机制与 current 的对应关系
 
-你提供的图片总结了 `deepseek-console/` 的三项机制。`versions/current/` 已全部实现，`versions/image-scenario/` 与 current 使用同一份代码，只额外提供本说明。
+你提供的图片总结了 `deepseek-console/` 的三项机制。`versions/current/` 已全部实现，`versions/image-scenario/` 只保留本说明，代码直接复用 current。
 
 ## 1. 本地 sidecar
 
@@ -70,4 +70,4 @@ current 优先复用 `xuexitong-console.js` 里已有的 `LOCAL_TOKEN`，只有�
 
 - 想直接用：选 `versions/current/`；
 - 想研究图片里的三项机制：读 current 的 `installNavigationKeeper()`、`extractQuestions()`、`waitForQuizQuestions()`、`selectAnswers()`；
-- `versions/image-scenario/` 保留为同代码副本，方便按场景分发。
+- `versions/image-scenario/` 只保留说明，代码直接复用 current，避免出现第二份未测代码。
