@@ -26,3 +26,9 @@ pnpm-lock.yaml
 *.njsproj
 *.sln
 *.sw?
+
+# local secrets / logs
+.gh_token
+*.log
+node_modules/
+
