@@ -113,7 +113,27 @@ app.inspectQuiz()   // 查看识别到的题目/选项
 
 中转域名背后就是 api.deepseek.com、完整兼容官方参数（含 `thinking`、`response_format`）——直接双击原版 `start-local-service.cmd`，粘贴 key 即可，不用改。
 
-### 2. OpenDesign Go（go.open-design.ai）—— 已内置预设
+### 2. OpenCode Go（当前使用）—— 已内置预设
+
+OpenCode Go 是 `opencode.ai/inference/go`，不是普通 OpenCode，也不是 OpenDesign。根据 OpenCode 官方 Go 文档和模型接口返回：
+
+- Chat Completions 地址：`https://opencode.ai/inference/go/openai/v1/chat/completions`
+- 模型 ID：`deepseek-v4.1-flash`（DeepSeek V4.1 Flash 1214）
+- 支持 `reasoning_effort`（low / high / max）和 `response_format: json_object`
+- 需要在 `Authorization: Bearer <key>` 之外带 `User-Agent` 和 `x-opencode-session`
+
+直接双击 `deepseek-console\start-local-service-opencode.cmd`，粘贴以 `oc_sk_` 开头的 OpenCode Go API Key。预设内容：
+
+```bat
+set "DEEPSEEK_API_URL=https://opencode.ai/inference/go/openai/v1/chat/completions"
+set "DEEPSEEK_MODEL=deepseek-v4.1-flash"
+set "DEEPSEEK_SIMPLE=2"
+set "DEEPSEEK_USER_AGENT=xuexitong-helper/1.0"
+```
+
+`deepseek-request.mjs` 会自动给每个本地服务进程生成一个稳定的 `x-opencode-session`。OpenCode Go 有 5 小时、每周、每月额度限制，返回里的 `usage.opencode` 可以看到消耗；限流时会返回 429。
+
+### 3. OpenDesign Go（go.open-design.ai）—— 旧预设，保留备用
 
 OpenDesign Go 的 API 是标准 OpenAI 兼容接口，实测文档给出：
 
@@ -131,7 +151,7 @@ set "DEEPSEEK_SIMPLE=2"
 
 `DEEPSEEK_SIMPLE=2` 的含意是：发送 `reasoning_effort: low` 和 `response_format: {type:"json_object"}`，但不发送 DeepSeek 官方的 `thinking` 字段。如果 OpenDesign 对 `response_format` 报错，把 `2` 改成 `1` 再启动。
 
-### 3. OpenAI 兼容中转（大多数中转站属于这种）
+### 4. OpenAI 兼容中转（大多数中转站属于这种）
 
 已给你准备好适配版：
 
@@ -150,7 +170,7 @@ set "DEEPSEEK_SIMPLE=1"
 2. 双击 `start-local-service-relay.cmd`，粘贴第三方 key（输入不回显、不落盘）。
 3. 其余步骤和官方版一样：启动服务后重新复制 `xuexitong-console.js` → 课程页 Console 粘贴。
 
-### 4. 先单独测 key 能不能用（强烈建议）
+### 5. 先单独测 key 能不能用（强烈建议）
 
 在 PowerShell 7 里跑，返回 JSON 就说明 key、地址、模型名三者都对：
 
@@ -165,7 +185,7 @@ Invoke-RestMethod -Uri 'https://你的中转域名/v1/chat/completions' -Method 
   -Body $body
 ```
 
-### 5. 第三方 key 常见错误对照
+### 6. 第三方 key 常见错误对照
 
 | 返回 | 含义 | 处理 |
 |---|---|---|
@@ -176,7 +196,7 @@ Invoke-RestMethod -Uri 'https://你的中转域名/v1/chat/completions' -Method 
 | 429 | 余额/频率限制 | 换 key 或降速，别并发跑多门课 |
 | 返回带 ```` ```json ```` 围栏 | 模型没按纯 JSON 输出 | 新版 `deepseek-request.mjs` 已自动剥围栏 |
 
-### 6. 完全不同的厂商 key（Claude / Gemini 官方 key 等）
+### 7. 完全不同的厂商 key（Claude / Gemini 官方 key 等）
 
 它们不是 OpenAI 格式，不能直接填。要么在中转站开一个 OpenAI 兼容通道，要么自己写适配层：脚本只要求接口返回 `choices[0].message.content` 且用 `Authorization: Bearer KEY`。请求从本机 Node 服务发出，不走浏览器，所以没有 CORS 问题。
 

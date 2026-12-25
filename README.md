@@ -31,7 +31,7 @@
 
 快速开始：
 
-1. 双击 `start-local-service-opendesign.cmd`（OpenDesign）或 `start-local-service-relay.cmd`（其他 OpenAI 兼容中转），输入 API Key；
+1. 双击 `versions/current/start-local-service-opencode.cmd`（OpenCode Go，当前使用），输入 `oc_sk_` 开头的 API Key；OpenDesign 用 `start-local-service-opendesign.cmd`，其他中转用 `start-local-service-relay.cmd`；
 2. 用记事本打开 `xuexitong-console.js`，全选复制；
 3. 学习通课程页 F12 → Console → 粘贴 → 回车。
 

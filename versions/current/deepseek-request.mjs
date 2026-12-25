@@ -1,7 +1,11 @@
+import { randomUUID } from 'node:crypto';
+
 const DEFAULT_API_URL = 'https://api.deepseek.com/chat/completions';
 const API_URL = (process.env.DEEPSEEK_API_URL || DEFAULT_API_URL).trim();
 const MODEL = (process.env.DEEPSEEK_MODEL || 'deepseek-flash').trim();
 const SIMPLE_RAW = (process.env.DEEPSEEK_SIMPLE || '').trim();
+const USER_AGENT = (process.env.DEEPSEEK_USER_AGENT || 'xuexitong-helper/1.0').trim();
+const SESSION_ID = (process.env.DEEPSEEK_SESSION_ID || `xuexitong-${randomUUID()}`).trim();
 
 // DEEPSEEK_SIMPLE: '' / 0 = 官方 DeepSeek（thinking + reasoning_effort + response_format）
 //                  2     = OpenAI 兼容增强（reasoning_effort + response_format，不发 thinking）
@@ -61,7 +65,12 @@ export async function requestAnswers(questions, apiKey, fetchImpl = fetch) {
         try {
             response = await fetchImpl(API_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                    'User-Agent': USER_AGENT,
+                    'x-opencode-session': SESSION_ID,
+                },
                 body: JSON.stringify(body),
                 signal: AbortSignal.timeout(180000),
             });
