@@ -449,11 +449,22 @@ return true;
 }
 return false;
 };
+const clickNextCatalog = () => {
+const nodes = Array.from(document.querySelectorAll('#coursetree .posCatalog_select:not(.firstLayer)'));
+const index = nodes.findIndex((node) => node.classList.contains('posCatalog_active'));
+if (index < 0 || index + 1 >= nodes.length) return false;
+const name = nodes[index + 1].querySelector('.posCatalog_name');
+if (!name) return false;
+name.scrollIntoView({ block: 'center' });
+name.click();
+return true;
+};
 console.log(`${previousStep || '当前学习步骤'}完成，点击页面“下一节”，等待新内容加载`);
 clickNext();
 let currentStep = '';
 let stepReady = false;
 let lastClickAt = Date.now();
+let altClickCount = 0;
 for (let attempt = 0; attempt < 240; attempt++) {
 if (stopped) throw new Error('脚本已停止');
 await sleep(500);
@@ -484,7 +495,15 @@ break;
 }
 }
 if (!changed && Date.now() - lastClickAt >= 5000) {
-if (!clickConfirmIfAny()) clickNext();
+if (!clickConfirmIfAny()) {
+altClickCount++;
+if (altClickCount % 2 === 1) {
+if (clickNextCatalog()) console.log('“下一节”按钮无响应，改为点击左侧目录下一小节');
+else clickNext();
+} else {
+clickNext();
+}
+}
 lastClickAt = Date.now();
 }
 if (attempt > 0 && attempt % 30 === 0) console.log(`下一学习步骤仍在加载，已等待 ${attempt / 2} 秒；当前页签：${currentStep || '未显示'}；当前小节：${currentCatalog || '未知'}`);

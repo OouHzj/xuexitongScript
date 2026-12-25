@@ -56,6 +56,7 @@ const SKIP_CHAPTER_TEST = false; // true=只刷视频，自动跳过测验；fal
 - 当前页面没有视频且不是章节测验时，自动进入“非视频任务”分支；
 - 自动尝试滚动阅读 PPT / 文档 / 阅读页；
 - 如果目录当前项已显示绿勾，或页面出现 `100%` / “任务点已完成”等完成标记，自动点击“下一节”；
+- 如果页面底部“下一节”按钮点击后页面没有变化，自动改为点击左侧目录的下一个小节节点；
 - `autoAdvanceNoVideo` 默认已改为 `true`：滚动后仍未检测到完成标记，也会继续下一节（如不想这样，可在 Console 执行 `app.configs.autoAdvanceNoVideo = false`）。
 
 ## 独立窗口版（参考 UnipusAI-Helper）
