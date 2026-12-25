@@ -1,0 +1,9 @@
+{
+  "home_url": "https://mooc1.chaoxing.com/",
+  "edge_path": "",
+  "api_key": "",
+  "api_url": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+  "model": "deepseek-v4.1-flash",
+  "user_agent": "xuexitong-helper/1.0",
+  "simple": "2"
+}

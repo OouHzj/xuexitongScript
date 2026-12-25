@@ -1,0 +1,8 @@
+config.json
+.venv/
+.runtime/
+.selenium-cache/
+tmp/
+edge-profile/
+__pycache__/
+*.pyc

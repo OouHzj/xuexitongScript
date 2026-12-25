@@ -28,6 +28,8 @@
 - DeepSeek 返回缺少 `finish_reason`、内容为空、`max_tokens` 不够时，会自动降级重试（最多 4 档，16000 tokens）；
 - 本地服务重启后复用原令牌，不用每次重新复制控制台脚本；
 - 支持 `SKIP_CHAPTER_TEST` 开关：只看视频时自动跳过测验，需要答题时调用 DeepSeek。
+- 非视频页面（PPT / 文档 / 阅读）自动滚动阅读，检测到完成/100% 或按 `autoAdvanceNoVideo` 自动切下一节；
+- 独立桌面窗口版代码见 `companion/`（参考 UnipusAI-Helper 的独立控制窗口思路）。
 
 快速开始：
 

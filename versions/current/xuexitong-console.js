@@ -572,6 +572,96 @@ console.error('章节测验自动作答停止:', error);
 .finally(() => { quizBusy = false; });
 };
 
+function activeCatalogNode() {
+return document.querySelector('#coursetree .posCatalog_active');
+}
+
+function activeCatalogTitle() {
+const node = activeCatalogNode();
+const span = node?.querySelector('.posCatalog_name');
+return clean(span?.getAttribute('title') || span?.textContent || '');
+}
+
+function activeCatalogCompleted() {
+const node = activeCatalogNode();
+if (!node) return false;
+if (node.classList?.contains('icon_Completed')) return true;
+return Boolean(node.querySelector('.icon_Completed, .icon_completed, [class*="Completed"]'));
+}
+
+function pageLooksComplete() {
+for (const doc of courseDocuments()) {
+const text = clean(doc.body?.innerText || '');
+if (!text) continue;
+if (/(?:^|\s)100(?:\.0+)?\s*%/.test(text)) return true;
+if (/任务点已完成|已完成学习|学习完成|阅读完成/.test(text)) return true;
+}
+return false;
+}
+
+app._looksLikeCompletedPage = function () {
+return activeCatalogCompleted() || pageLooksComplete();
+};
+
+async function scrollAllContainers() {
+for (const doc of courseDocuments()) {
+if (!doc?.defaultView || !doc.body) continue;
+const candidates = new Set();
+const root = doc.scrollingElement;
+if (root && root.scrollHeight > root.clientHeight + 80) candidates.add(root);
+for (const el of doc.querySelectorAll('div,section,main,article')) {
+if (!visible(el)) continue;
+const style = doc.defaultView.getComputedStyle(el);
+if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 80) candidates.add(el);
+}
+for (const el of Array.from(candidates).slice(0, 8)) {
+const max = el.scrollHeight - el.clientHeight;
+if (max <= 0) continue;
+const step = Math.max(240, Math.floor(el.clientHeight * 0.8));
+for (let y = 0; y <= max; y += step) {
+el.scrollTop = y;
+await sleep(80);
+}
+el.scrollTop = max;
+await sleep(120);
+}
+}
+}
+
+app._nonVideoBusy = false;
+app._handleNonVideoPage = function (reason) {
+if (stopped || this._nonVideoBusy || this._nextUnitPending) return;
+this._nonVideoBusy = true;
+(async () => {
+const title = activeCatalogTitle() || '当前小节';
+console.log(`%c当前页面不是视频（${reason}）：${title}，按非视频任务处理`, 'color:#2196F3');
+const completed = () => activeCatalogCompleted() || pageLooksComplete();
+if (!completed()) {
+console.log('先尝试滚动阅读当前页面课件...');
+await scrollAllContainers();
+await sleep(1500);
+}
+if (stopped) return;
+if (completed()) {
+this._nonVideoBusy = false;
+console.log('非视频页面已显示完成/100%，自动进入下一节');
+await goToNextStep();
+return;
+}
+if (this.configs.autoAdvanceNoVideo) {
+this._nonVideoBusy = false;
+console.warn('非视频页面未检测到完成标记，但 autoAdvanceNoVideo=true，自动进入下一节');
+await goToNextStep();
+return;
+}
+console.warn('非视频页面未检测到完成标记，已停止。完成该页后执行 app.nextUnit()，或设置 app.configs.autoAdvanceNoVideo = true 再执行 app.play()');
+})().catch((error) => {
+console.error('非视频任务处理失败:', error);
+}).finally(() => {
+this._nonVideoBusy = false;
+});
+};
+
 }
 function initializePlayer() {
 const app = {
@@ -582,7 +672,7 @@ maxRetries: 10,
 videoCheckInterval: 1000,
 guardNoProgressMs: 7000,
 guardResumeCooldownMs: 1500,
-autoAdvanceNoVideo: false,
+autoAdvanceNoVideo: true,
 },
 _videoEl: null,
 _treeContainerEl: null,
@@ -760,7 +850,7 @@ return;
 }
 const el = this._getVideoEl();
 if (el == null) {
-if (this._currentStepTitle() === '视频') {
+if (this._currentStepTitle() === '视频' && this._tryTimes < 6 && !(this._looksLikeCompletedPage && this._looksLikeCompletedPage())) {
 throw new Error('视频组件尚未加载完成');
 }
 if (this._advanceLearningStep()) {
@@ -776,7 +866,9 @@ return;
 }
 this._isPlaying = false;
 this._clearCheckInterval();
-if (this.configs.autoAdvanceNoVideo) {
+if (typeof this._handleNonVideoPage === 'function') {
+this._handleNonVideoPage(this._currentStepTitle() === '视频' ? '多次未找到视频组件' : '当前步骤不是视频');
+} else if (this.configs.autoAdvanceNoVideo) {
 console.warn('%c当前小节未发现视频，按配置切换到下一小节', 'color:#FF9800');
 this.nextUnit();
 } else {
