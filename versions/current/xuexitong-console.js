@@ -491,21 +491,9 @@ const video = app._getVideoEl();
 const videoChanged = Boolean(video && previousVideo && video !== previousVideo);
 const changed = hrefChanged || catalogChanged || catalogNodeChanged || videoChanged;
 if (changed) {
-if (currentStep === '章节测验') {
+if (currentStep === '视频') app._videoEl = null;
 stepReady = true;
 break;
-}
-if (currentStep === '视频') {
-app._videoEl = null;
-if (app._getVideoEl()) {
-stepReady = true;
-break;
-}
-}
-if (currentStep && currentStep !== previousStep) {
-stepReady = true;
-break;
-}
 }
 if (!changed && Date.now() - lastClickAt >= 5000) {
 if (!clickConfirmIfAny()) {
@@ -717,6 +705,7 @@ _boundVideoHandlers: null,
 _nextUnitPending: false,
 _chapterAdvanceTimes: 0,
 _catalogWatch: null,
+_completionWatch: null,
 _cellData: {
 cells: 0,
 nCells: 0,
@@ -739,6 +728,7 @@ this._getVideoEl();
 this._clearCheckInterval();
 this._bindStepNavigation();
 this._startCatalogWatch();
+this._startCompletionWatch();
 this.play();
 },
 _startCatalogWatch() {
@@ -756,6 +746,19 @@ this.play();
 }
 } catch (e) { /* 页面切换中忽略 */ }
 }, 2000);
+},
+_startCompletionWatch() {
+if (this._completionWatch) clearInterval(this._completionWatch);
+this._completionWatch = setInterval(() => {
+try {
+if (this._nextUnitPending || this._nonVideoBusy || this._isPlaying) return;
+if (typeof this._isChapterTest === 'function' && this._isChapterTest()) return;
+if (typeof this._looksLikeCompletedPage === 'function' && this._looksLikeCompletedPage()) {
+console.log('%c检测到当前任务已打勾/完成，自动进入下一节', 'color:#4CAF50;font-weight:bold');
+this.nextUnit();
+}
+} catch (e) { /* 页面切换中忽略 */ }
+}, 1500);
 },
 nextUnit() {
 if (this._nextUnitPending) {
@@ -1233,6 +1236,7 @@ document.addEventListener('visibilitychange', resumePlaybackNow);
 destroy() {
 this._isPlaying = false;
 if (this._catalogWatch) { clearInterval(this._catalogWatch); this._catalogWatch = null; }
+if (this._completionWatch) { clearInterval(this._completionWatch); this._completionWatch = null; }
 this._clearCheckInterval();
 this._detachVideoEvents();
 if (this._delayedNextUnitTimer) clearTimeout(this._delayedNextUnitTimer);
