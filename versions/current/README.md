@@ -49,6 +49,23 @@ const SKIP_CHAPTER_TEST = false; // true=只刷视频，自动跳过测验；fal
 
 切换后需要重新复制脚本。
 
+## 暂时不看视频（2026-12-26 当前设置）
+
+`xuexitong-console.js` 第 9 行：
+
+```js
+const SKIP_VIDEO = true; // true=暂时不看视频，遇到视频直接切下一节；false=正常播放视频
+```
+
+当前默认 `true`：遇到视频页会直接点“下一节”，不播放视频；PPT/文档/阅读页和章节测验仍按原逻辑处理。
+
+要恢复正常看视频，把 `true` 改成 `false`，重新复制脚本即可；或者在 Console 执行：
+
+```js
+app.configs.skipVideo = false
+app.play()
+```
+
 ## 非视频任务（2026-12-25 新增）
 
 `xuexitong-console.js` 现在不再只能处理视频：
@@ -57,6 +74,7 @@ const SKIP_CHAPTER_TEST = false; // true=只刷视频，自动跳过测验；fal
 - 自动尝试滚动阅读 PPT / 文档 / 阅读页；
 - 如果目录当前项已显示绿勾，或页面出现 `100%` / “任务点已完成”等完成标记，自动点击“下一节”；
 - 如果页面底部“下一节”按钮点击后页面没有变化，自动改为点击左侧目录的下一个小节节点；
+- 如果弹出“当前章节还有任务点未完成，是否去完成？”提示框，自动点击弹窗里的“下一节”，不会点“去学习”；
 - `autoAdvanceNoVideo` 默认已改为 `true`：滚动后仍未检测到完成标记，也会继续下一节（如不想这样，可在 Console 执行 `app.configs.autoAdvanceNoVideo = false`）。
 
 ## 独立窗口版（参考 UnipusAI-Helper）

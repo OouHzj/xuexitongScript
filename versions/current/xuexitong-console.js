@@ -6,6 +6,7 @@ const BOOT_TIMER_KEY = '__xuexitongConsoleDeepSeekBootTimer';
 const LOCAL_URL = 'http://127.0.0.1:37841';
 const LOCAL_TOKEN = '__LOCAL_TOKEN__';
 const SKIP_CHAPTER_TEST = false; // true=只刷视频，自动跳过章节测验；false=调用 DeepSeek 自动答题
+const SKIP_VIDEO = true; // true=暂时不看视频，遇到视频页直接切下一节；false=正常播放
 const startedByKeeper = PAGE.__xuexitongAutoInjected === true;
 delete PAGE.__xuexitongAutoInjected;
 if (!/^https:\/\/([a-z0-9-]+\.)*chaoxing\.com$/i.test(location.origin) ||
@@ -433,6 +434,18 @@ return true;
 };
 const clickConfirmIfAny = () => {
 for (const doc of courseDocuments()) {
+const modalNodes = Array.from(doc.querySelectorAll('[role="dialog"], [role="alertdialog"], .layui-layer, .layui-layer-dialog, .el-message-box, .modal, [class*="dialog"], [class*="Dialog"], [class*="modal"], [class*="Modal"], [class*="popup"], [class*="Popup"]')).filter(visible);
+for (const dialog of modalNodes) {
+const dialogText = clean(dialog.innerText || dialog.textContent || '');
+if (/还有任务点未完成|任务点未完成|是否去完成/.test(dialogText)) {
+const nextBtn = findButton(dialog, '下一节');
+if (nextBtn) {
+console.log('检测到未完成任务点弹窗，点击弹窗里的“下一节”继续');
+nextBtn.click();
+return true;
+}
+}
+}
 const pop = doc.querySelector('#popok');
 if (pop && visible(pop)) {
 pop.click();
@@ -692,6 +705,7 @@ videoCheckInterval: 1000,
 guardNoProgressMs: 7000,
 guardResumeCooldownMs: 1500,
 autoAdvanceNoVideo: true,
+skipVideo: SKIP_VIDEO,
 },
 _videoEl: null,
 _treeContainerEl: null,
@@ -868,6 +882,15 @@ this._advanceChapterTest();
 return;
 }
 const el = this._getVideoEl();
+if (el != null && this.configs.skipVideo) {
+try { el.pause(); } catch (e) {}
+this._isPlaying = false;
+this._clearCheckInterval();
+const skipTitle = (document.querySelector('#coursetree .posCatalog_active .posCatalog_name')?.getAttribute('title')) || this._cellData.currentVideoTitle || '当前视频';
+console.log(`%cskipVideo=true，暂时跳过视频：${skipTitle}，直接切下一节`, 'color:#FF9800;font-weight:bold');
+this.nextUnit();
+return;
+}
 if (el == null) {
 if (this._currentStepTitle() === '视频' && this._tryTimes < 6 && !(this._looksLikeCompletedPage && this._looksLikeCompletedPage())) {
 throw new Error('视频组件尚未加载完成');
