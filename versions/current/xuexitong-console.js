@@ -613,8 +613,7 @@ function pageLooksComplete() {
 for (const doc of courseDocuments()) {
 const text = clean(doc.body?.innerText || '');
 if (!text) continue;
-if (/(?:^|\s)100(?:\.0+)?\s*%/.test(text)) return true;
-if (/任务点已完成|已完成学习|学习完成|阅读完成/.test(text)) return true;
+if (/任务点已完成|本章节已完成|本小节已完成/.test(text)) return true;
 }
 return false;
 }
@@ -659,12 +658,15 @@ const completed = () => activeCatalogCompleted() || pageLooksComplete();
 if (!completed()) {
 console.log('先尝试滚动阅读当前页面课件...');
 await scrollAllContainers();
-await sleep(1500);
+for (let i = 0; i < 8; i++) {
+await sleep(500);
+if (completed()) break;
+}
 }
 if (stopped) return;
 if (completed()) {
 this._nonVideoBusy = false;
-console.log('非视频页面已显示完成/100%，自动进入下一节');
+console.log('当前任务已打勾/显示完成，自动进入下一节');
 await goToNextStep();
 return;
 }
@@ -692,7 +694,7 @@ maxRetries: 10,
 videoCheckInterval: 1000,
 guardNoProgressMs: 7000,
 guardResumeCooldownMs: 1500,
-autoAdvanceNoVideo: true,
+autoAdvanceNoVideo: false,
 skipVideo: SKIP_VIDEO,
 },
 _videoEl: null,
